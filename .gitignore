@@ -1,0 +1,20 @@
+# Build artifacts
+build/
+_build/
+cmake-build-*/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Python (fixtures generator)
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Benchmark output
+bench-results/
+*.json
