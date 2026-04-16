@@ -40,15 +40,18 @@ FetchContent_MakeAvailable(google_benchmark googletest)
 
 enable_testing()
 
+# ---- Core library (common helpers, used by bench and tests) ----
+add_library(skt_common STATIC src/common.cpp)
+target_include_directories(skt_common PUBLIC ${CMAKE_SOURCE_DIR}/include)
+target_compile_options(skt_common PRIVATE ${SKT_RELEASE_FLAGS})
+
 # ---- Stub targets (will gain real sources in later tasks) ----
 add_executable(bench_main bench/bench_main.cpp)
-target_link_libraries(bench_main PRIVATE benchmark::benchmark)
-target_include_directories(bench_main PRIVATE ${CMAKE_SOURCE_DIR}/include)
+target_link_libraries(bench_main PRIVATE skt_common benchmark::benchmark)
 target_compile_options(bench_main PRIVATE ${SKT_RELEASE_FLAGS})
 
 add_executable(tests_main tests/test_correctness.cpp)
-target_link_libraries(tests_main PRIVATE gtest gtest_main)
-target_include_directories(tests_main PRIVATE ${CMAKE_SOURCE_DIR}/include)
+target_link_libraries(tests_main PRIVATE skt_common gtest gtest_main)
 target_compile_options(tests_main PRIVATE ${SKT_RELEASE_FLAGS})
 
 add_test(NAME correctness COMMAND tests_main)
