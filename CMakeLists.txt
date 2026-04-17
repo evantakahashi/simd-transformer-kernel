@@ -68,4 +68,11 @@ add_executable(tests_main tests/test_correctness.cpp)
 target_link_libraries(tests_main PRIVATE skt_scalar gtest gtest_main)
 target_compile_options(tests_main PRIVATE ${SKT_RELEASE_FLAGS})
 
+# Copy fixtures next to the test binary so it can open them with a relative path.
+add_custom_command(TARGET tests_main POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        ${CMAKE_SOURCE_DIR}/tests/fixtures
+        $<TARGET_FILE_DIR:tests_main>/tests/fixtures
+)
+
 add_test(NAME correctness COMMAND tests_main)
