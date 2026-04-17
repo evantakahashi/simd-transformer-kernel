@@ -45,13 +45,27 @@ add_library(skt_common STATIC src/common.cpp)
 target_include_directories(skt_common PUBLIC ${CMAKE_SOURCE_DIR}/include)
 target_compile_options(skt_common PRIVATE ${SKT_RELEASE_FLAGS})
 
+# ---- Scalar reference kernels ----
+# Compiled deliberately WITHOUT auto-vectorization so that speedup numbers
+# against these baselines are honest.
+add_library(skt_scalar STATIC
+    src/gemv_scalar.cpp
+    src/gemm_scalar.cpp
+)
+target_link_libraries(skt_scalar PUBLIC skt_common)
+target_compile_options(skt_scalar PRIVATE
+    -O2
+    -fno-tree-vectorize
+    -fno-slp-vectorize
+)
+
 # ---- Stub targets (will gain real sources in later tasks) ----
 add_executable(bench_main bench/bench_main.cpp)
-target_link_libraries(bench_main PRIVATE skt_common benchmark::benchmark)
+target_link_libraries(bench_main PRIVATE skt_scalar benchmark::benchmark)
 target_compile_options(bench_main PRIVATE ${SKT_RELEASE_FLAGS})
 
 add_executable(tests_main tests/test_correctness.cpp)
-target_link_libraries(tests_main PRIVATE skt_common gtest gtest_main)
+target_link_libraries(tests_main PRIVATE skt_scalar gtest gtest_main)
 target_compile_options(tests_main PRIVATE ${SKT_RELEASE_FLAGS})
 
 add_test(NAME correctness COMMAND tests_main)
