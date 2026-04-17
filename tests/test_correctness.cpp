@@ -105,3 +105,19 @@ TEST(GemvScalar, MatchesNumpyOnTinyAndMlp) {
         EXPECT_TRUE(close(y, y_ref));
     }
 }
+
+TEST(GemvNeon, MatchesNumpyOnTinyAndMlp) {
+    for (const auto& spec : FIXTURES) {
+        if (spec.name == std::string("square")) continue;
+        if (spec.name == std::string("long_k")) continue;
+        SCOPED_TRACE(spec.name);
+        Fixture fx = load_fixture(spec);
+        std::vector<f32> x(fx.K);
+        for (int k = 0; k < fx.K; ++k) x[k] = fx.B[k * fx.N + 0];
+        std::vector<f32> y(fx.M, 0.0f);
+        skt::gemv_neon(fx.A.data(), x.data(), y.data(), fx.M, fx.K);
+        std::vector<f32> y_ref(fx.M);
+        for (int i = 0; i < fx.M; ++i) y_ref[i] = fx.C_ref[i * fx.N + 0];
+        EXPECT_TRUE(close(y, y_ref));
+    }
+}

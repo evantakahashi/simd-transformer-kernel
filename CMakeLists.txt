@@ -59,13 +59,18 @@ target_compile_options(skt_scalar PRIVATE
     -fno-slp-vectorize
 )
 
+# ---- NEON kernels ----
+add_library(skt_neon STATIC src/gemv_neon.cpp)
+target_link_libraries(skt_neon PUBLIC skt_common)
+target_compile_options(skt_neon PRIVATE ${SKT_RELEASE_FLAGS})
+
 # ---- Stub targets (will gain real sources in later tasks) ----
 add_executable(bench_main bench/bench_main.cpp)
-target_link_libraries(bench_main PRIVATE skt_scalar benchmark::benchmark)
+target_link_libraries(bench_main PRIVATE skt_scalar skt_neon benchmark::benchmark)
 target_compile_options(bench_main PRIVATE ${SKT_RELEASE_FLAGS})
 
 add_executable(tests_main tests/test_correctness.cpp)
-target_link_libraries(tests_main PRIVATE skt_scalar gtest gtest_main)
+target_link_libraries(tests_main PRIVATE skt_scalar skt_neon gtest gtest_main)
 target_compile_options(tests_main PRIVATE ${SKT_RELEASE_FLAGS})
 
 # Copy fixtures next to the test binary so it can open them with a relative path.
