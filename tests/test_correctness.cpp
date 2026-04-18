@@ -121,3 +121,14 @@ TEST(GemvNeon, MatchesNumpyOnTinyAndMlp) {
         EXPECT_TRUE(close(y, y_ref));
     }
 }
+
+TEST(GemmNeonNaive, MatchesNumpyOnAllFixtures) {
+    for (const auto& spec : FIXTURES) {
+        SCOPED_TRACE(spec.name);
+        Fixture fx = load_fixture(spec);
+        std::vector<f32> C(std::size_t(fx.M) * fx.N, 0.0f);
+        skt::gemm_neon_naive(fx.A.data(), fx.B.data(), C.data(),
+                             fx.M, fx.N, fx.K);
+        EXPECT_TRUE(close(C, fx.C_ref));
+    }
+}

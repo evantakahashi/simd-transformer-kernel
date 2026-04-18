@@ -60,7 +60,10 @@ target_compile_options(skt_scalar PRIVATE
 )
 
 # ---- NEON kernels ----
-add_library(skt_neon STATIC src/gemv_neon.cpp)
+add_library(skt_neon STATIC
+    src/gemv_neon.cpp
+    src/gemm_neon_naive.cpp
+)
 target_link_libraries(skt_neon PUBLIC skt_common)
 target_compile_options(skt_neon PRIVATE ${SKT_RELEASE_FLAGS})
 

@@ -139,11 +139,30 @@ for each output element:
 | | GEMV | GEMM |
 |---|------|------|
 | Shape | `y = A·x` | `C = A·B` |
-| Outputs | M scalars | M × N scalars |
+| Outputs | M scalars (vector) | M × N scalars (matrix) |
 | Outer loops | 1 (over rows i) | 2 (over rows i, cols j) |
 | Per-output work | K-length dot product | K-length dot product |
+| Inner atom | lanewise FMA | lanewise FMA — **same** |
 
-Each C[i,j] is a dot product of row i of A with column j of B. So GEMM ≈ GEMV wrapped in another loop.
+### The mental shortcut
+
+> **GEMM is just GEMV repeated N times, once per column of B.**
+> Column j of C = A · B[:, j]. If you stacked N GEMVs side by side you'd get GEMM.
+
+The GEMM kernel fuses them into one loop nest instead of calling GEMV N times, but the math is identical.
+
+### What carries over from GEMV (unchanged)
+
+- 4-lane accumulator init
+- `vld1q_f32` on A row (contiguous)
+- `vfmaq_f32` lanewise
+- `vaddvq_f32` horizontal sum once per output
+- Scalar K%4 tail
+
+### What's new in GEMM
+
+- An outer `for j` loop over columns of B (= columns of C)
+- **The gather** (see below): column j of B is strided in memory, so we can't vector-load it directly
 
 ### The B-layout problem (naive NEON GEMM)
 
